@@ -1,59 +1,65 @@
 MPICC=mpicc
 CFLAGS=-std=c99
-OBJS=printarr_par.o
-BINS=stencil stencil_blocked stencil_mpi stencil_mpi_ddt stencil_mpi_ddt_overlap stencil_mpi_ddt_overlap_carttopo \
+LDFLAGS=-lm
+BINDIR=bin
+
+OBJS=$(BINDIR)/printarr_par.o
+BINS=$(addprefix $(BINDIR)/,stencil stencil_blocked stencil_mpi stencil_mpi_ddt stencil_mpi_ddt_overlap stencil_mpi_ddt_overlap_carttopo \
 stencil_mpi_ddt_overlap_carttopo_neighcolls \
 stencil_mpi_carttopo_neighcolls stencil_mpi_overlap_carttopo_neighcolls \
 stencil_mpi_shmem stencil_mpi_ddt_rma ga_mpi_ddt_rma \
-stencil_mpi_ddt_funneled stencil_mpi_ddt_multiple 
+stencil_mpi_ddt_funneled stencil_mpi_ddt_multiple)
 
 all: $(BINS)
 
-%.o: %.c Makefile
+$(BINDIR):
+	mkdir -p $(BINDIR)
+
+$(BINDIR)/%.o: %.c Makefile | $(BINDIR)
 	$(MPICC) $(CFLAGS) $< -c -o $@
 
-stencil: stencil.c Makefile
-	$(MPICC) $(CFLAGS) -o $@ $<
+$(BINDIR)/stencil: stencil.c Makefile | $(BINDIR)
+	$(MPICC) $(CFLAGS) -o $@ $< $(LDFLAGS)
 
-stencil_blocked: stencil_blocked.c Makefile
-	$(MPICC) $(CFLAGS) -o $@ $<
+$(BINDIR)/stencil_blocked: stencil_blocked.c Makefile | $(BINDIR)
+	$(MPICC) $(CFLAGS) -o $@ $< $(LDFLAGS)
 
-stencil_mpi: stencil_mpi.c Makefile $(OBJS)
-	$(MPICC) $(CFLAGS) -o $@ $< $(OBJS)
+$(BINDIR)/stencil_mpi: stencil_mpi.c Makefile $(OBJS) | $(BINDIR)
+	$(MPICC) $(CFLAGS) -o $@ $< $(OBJS) $(LDFLAGS)
 
-stencil_mpi_carttopo_neighcolls: stencil_mpi_carttopo_neighcolls.c Makefile $(OBJS) 
-	$(MPICC) $(CFLAGS) -o $@ $< $(OBJS)
+$(BINDIR)/stencil_mpi_carttopo_neighcolls: stencil_mpi_carttopo_neighcolls.c Makefile $(OBJS) | $(BINDIR)
+	$(MPICC) $(CFLAGS) -o $@ $< $(OBJS) $(LDFLAGS)
 
-stencil_mpi_overlap_carttopo_neighcolls: stencil_mpi_overlap_carttopo_neighcolls.c Makefile $(OBJS) 
-	$(MPICC) $(CFLAGS) -o $@ $< $(OBJS)
+$(BINDIR)/stencil_mpi_overlap_carttopo_neighcolls: stencil_mpi_overlap_carttopo_neighcolls.c Makefile $(OBJS) | $(BINDIR)
+	$(MPICC) $(CFLAGS) -o $@ $< $(OBJS) $(LDFLAGS)
 
-stencil_mpi_ddt_overlap_carttopo_neighcolls: stencil_mpi_ddt_overlap_carttopo_neighcolls.c Makefile $(OBJS) 
-	$(MPICC) $(CFLAGS) -o $@ $< $(OBJS)
+$(BINDIR)/stencil_mpi_ddt_overlap_carttopo_neighcolls: stencil_mpi_ddt_overlap_carttopo_neighcolls.c Makefile $(OBJS) | $(BINDIR)
+	$(MPICC) $(CFLAGS) -o $@ $< $(OBJS) $(LDFLAGS)
 
-stencil_mpi_ddt: stencil_mpi_ddt.c Makefile $(OBJS)
-	$(MPICC) $(CFLAGS) -o $@ $< $(OBJS)
+$(BINDIR)/stencil_mpi_ddt: stencil_mpi_ddt.c Makefile $(OBJS) | $(BINDIR)
+	$(MPICC) $(CFLAGS) -o $@ $< $(OBJS) $(LDFLAGS)
 
-stencil_mpi_ddt_overlap: stencil_mpi_ddt_overlap.c Makefile $(OBJS)
-	$(MPICC) $(CFLAGS) -o $@ $< $(OBJS)
+$(BINDIR)/stencil_mpi_ddt_overlap: stencil_mpi_ddt_overlap.c Makefile $(OBJS) | $(BINDIR)
+	$(MPICC) $(CFLAGS) -o $@ $< $(OBJS) $(LDFLAGS)
 
-stencil_mpi_ddt_overlap_carttopo: stencil_mpi_ddt_overlap_carttopo.c Makefile $(OBJS)
-	$(MPICC) $(CFLAGS) -o $@ $< $(OBJS)
+$(BINDIR)/stencil_mpi_ddt_overlap_carttopo: stencil_mpi_ddt_overlap_carttopo.c Makefile $(OBJS) | $(BINDIR)
+	$(MPICC) $(CFLAGS) -o $@ $< $(OBJS) $(LDFLAGS)
 
-stencil_mpi_shmem: stencil_mpi_shmem.c Makefile $(OBJS)
-	$(MPICC) $(CFLAGS) -o $@ $<  $(OBJS)
+$(BINDIR)/stencil_mpi_shmem: stencil_mpi_shmem.c Makefile $(OBJS) | $(BINDIR)
+	$(MPICC) $(CFLAGS) -o $@ $< $(OBJS) $(LDFLAGS)
 
-stencil_mpi_ddt_rma: stencil_mpi_ddt_rma.c Makefile $(OBJS)
-	$(MPICC) $(CFLAGS) -o $@ $< $(OBJS)
+$(BINDIR)/stencil_mpi_ddt_rma: stencil_mpi_ddt_rma.c Makefile $(OBJS) | $(BINDIR)
+	$(MPICC) $(CFLAGS) -o $@ $< $(OBJS) $(LDFLAGS)
 
-ga_mpi_ddt_rma: ga_mpi_ddt_rma.c Makefile $(OBJS)
-	$(MPICC) $(CFLAGS) -o $@ $<  $(OBJS)
+$(BINDIR)/ga_mpi_ddt_rma: ga_mpi_ddt_rma.c Makefile $(OBJS) | $(BINDIR)
+	$(MPICC) $(CFLAGS) -o $@ $< $(OBJS) $(LDFLAGS)
 
-stencil_mpi_ddt_multiple: stencil_mpi_ddt_multiple.c Makefile $(OBJS)
-	$(MPICC) $(CFLAGS) -fopenmp -o $@ $<  $(OBJS)
+$(BINDIR)/stencil_mpi_ddt_multiple: stencil_mpi_ddt_multiple.c Makefile $(OBJS) | $(BINDIR)
+	$(MPICC) $(CFLAGS) -fopenmp -o $@ $< $(OBJS) $(LDFLAGS)
 
-stencil_mpi_ddt_funneled: stencil_mpi_ddt_funneled.c Makefile $(OBJS)
-	$(MPICC) $(CFLAGS) -fopenmp -o $@ $<  $(OBJS)
+$(BINDIR)/stencil_mpi_ddt_funneled: stencil_mpi_ddt_funneled.c Makefile $(OBJS) | $(BINDIR)
+	$(MPICC) $(CFLAGS) -fopenmp -o $@ $< $(OBJS) $(LDFLAGS)
 
 clean:
-	rm -f $(BINS) $(OBJS)
+	rm -rf $(BINDIR)
 	rm -f output*.bmp

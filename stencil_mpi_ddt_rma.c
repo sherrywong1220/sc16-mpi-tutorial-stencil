@@ -62,11 +62,8 @@ int main(int argc, char **argv) {
   int size = (bx+2)*(by+2); // process-local grid (including halos (thus +2))
   double *mem;
   MPI_Win win;
-  // MPI 3.0
-  //MPI_Win_allocate(2*size*sizeof(double), sizeof(double), MPI_INFO_NULL, comm, &mem, &win);
-  // or (MPI-2.2): 
-  mem = (double*)calloc(1,2*size*sizeof(double));
-  MPI_Win_create(mem, 2*size*sizeof(double), sizeof(double), MPI_INFO_NULL, comm, &win);
+  MPI_Win_allocate(2*size*sizeof(double), sizeof(double), MPI_INFO_NULL, comm, &mem, &win);
+  memset(mem, 0, 2*size*sizeof(double));
 
   double *tmp;
   double *anew=mem; // each rank's offset
@@ -126,7 +123,7 @@ int main(int argc, char **argv) {
     tmp=anew; anew=aold; aold=tmp;
 
     // optional - print image
-  	if(iter == niters-1) printarr_par(iter, anew, n, px, py, rx, ry, bx, by, offx, offy, comm);
+  	//if(iter == niters-1) printarr_par(iter, anew, n, px, py, rx, ry, bx, by, offx, offy, comm);
   }
   t+=MPI_Wtime();
 
@@ -138,5 +135,6 @@ int main(int argc, char **argv) {
   MPI_Allreduce(&heat, &rheat, 1, MPI_DOUBLE, MPI_SUM, comm);
   if(!r) printf("[%i] last heat: %f time: %f\n", r, rheat, t);
 
+  MPI_Win_free(&win);
   MPI_Finalize();
 }
